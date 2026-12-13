@@ -163,9 +163,9 @@
     $('#copy').textContent = tr('复制清单链接', 'Copy list link', 'リストのリンクをコピー');
     $('#store').textContent = tr('下载裁小帮 ↗', 'Get CraftKeep ↗', 'ダウンロード ↗');
     if (en || ja) $('#store').href = 'https://apps.apple.com/app/id6779973530';
-    const guide = tr('导入需要裁小帮 1.5.0 或更高版本。可以先复制链接，更新后在「作品 → 导入教程」粘贴。导入的是单件配方。',
-      'Import requires CraftKeep 1.5.0 or later. Copy the link now and paste it in Works → Import tutorial after updating. Imports one piece.',
-      '読み込みにはてしごと帖 1.5.0 以降が必要です。リンクをコピーし、更新後に「作品 → 講座を読み込む」で貼り付けてください。1個分のレシピを読み込みます。');
+    const guide = tr('导入需要裁小帮 1.4.1 或更高版本。可以先复制链接，更新后在「作品 → 导入教程」粘贴。导入的是单件配方。',
+      'Import requires CraftKeep 1.4.1 or later. Copy the link now and paste it in Works → Import tutorial after updating. Imports one piece.',
+      '読み込みにはてしごと帖 1.4.1 以降が必要です。リンクをコピーし、更新後に「作品 → 講座を読み込む」で貼り付けてください。1個分のレシピを読み込みます。');
     const link = location.origin + location.pathname + location.hash;
     $('#fallback').ariaLabel = tr('清单链接', 'List link', 'リストのリンク');
     $('#help').textContent = guide;
