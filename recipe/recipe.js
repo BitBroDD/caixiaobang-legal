@@ -31,6 +31,8 @@
         !/^https:\/\/(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}(?:[/?#][^\s\\]*)?$/.test(data.u) ||
         /[^\x21-\x7e]|%(?![A-Fa-f\d]{2})/.test(data.u) || !Array.isArray(data.i) ||
         data.i.length > 40 || !data.i.every(validItem) || !data.i.some(row => row.k !== 't')) return;
+    // Do not forward hidden fields in a modified link to the clipboard or app.
+    if (Object.keys(data).length !== 4 || data.i.some(row => Object.keys(row).length !== 5)) return;
     new URL(data.u);
     return data;
   }
@@ -103,17 +105,19 @@
     $('#copy').textContent = tr('复制清单链接', 'Copy list link', 'リンクをコピー');
     $('#store').textContent = tr('下载裁小帮 ↗', 'Get CraftKeep ↗', 'ダウンロード ↗');
     if (en || ja) $('#store').href = 'https://apps.apple.com/app/id6779973530';
-    const guide = tr('安装或更新后可回到这里打开，也可在「作品 → 导入教程」粘贴链接。导入的是单件配方。',
-      'After installation, return here or paste the link in Works → Import tutorial. Imports one piece.',
-      'インストール後にここに戻るか、「作品 → 講座を読み込む」でリンクを貼り付けてください。1個分のレシピを読み込みます。');
+    const guide = tr('导入需要裁小帮 1.5.0 或更高版本。可以先复制链接，更新后在「作品 → 导入教程」粘贴。导入的是单件配方。',
+      'Import requires CraftKeep 1.5.0 or later. Copy the link now and paste it in Works → Import tutorial after updating. Imports one piece.',
+      '読み込みにはてしごと帖 1.5.0 以降が必要です。リンクをコピーし、更新後に「作品 → 講座を読み込む」で貼り付けてください。1個分のレシピを読み込みます。');
+    const link = location.origin + location.pathname + location.hash;
+    $('#fallback').ariaLabel = tr('清单链接', 'List link', 'リストのリンク');
     $('#help').textContent = guide;
     $('#copy').onclick = async () => {
       try {
-        await navigator.clipboard.writeText(location.href);
+        await navigator.clipboard.writeText(link);
         $('#help').textContent = tr('已复制。', 'Copied. ', 'コピーしました。') + guide;
       } catch {
         const field = $('#fallback');
-        field.value = location.href;
+        field.value = link;
         field.hidden = false;
         field.select();
         $('#help').textContent = tr('请长按复制完整链接。', 'Select and copy the full link.', '長押ししてリンクをコピーしてください。');
