@@ -171,6 +171,21 @@
     $('#help').textContent = guide;
     enableCopy($('#copy'), $('#fallback'), $('#help'), link,
       tr('已复制清单链接。', 'List link copied. ', 'リストのリンクをコピーしました。'), guide);
+    const help = document.createElement('details');
+    const question = document.createElement('summary');
+    question.textContent = tr('打不开 App，或一直在同步？', 'Can’t open the app or still syncing?', 'アプリが開かない、同期が終わらないとき');
+    const browserHelp = document.createElement('p');
+    browserHelp.textContent = tr(
+      '可以留在本页勾选材料。若应用内浏览器无法跳转，请复制清单链接，用 Safari 打开。',
+      'You can keep checking off supplies here. If the link won’t open the app, copy the list link and open it in Safari.',
+      'このページで引き続き材料を確認できます。アプリに切り替わらない場合は、リストのリンクをコピーして Safari で開いてください。');
+    const syncHelp = document.createElement('p');
+    syncHelp.textContent = tr(
+      '若停在同步页，请检查网络、iCloud 登录状态和 iCloud 云盘。已有账本请等待同步完成，别选「全新开始」。看到首页后再打开清单链接。',
+      'If syncing stalls, check your connection, iCloud sign-in and iCloud Drive. If you already have a ledger, wait for it to sync and avoid Start Fresh. Reopen the list link once you see Home.',
+      '同期が進まないときは、通信状況、iCloud へのサインイン、iCloud Drive を確認してください。既存の台帳がある場合は新しく始めず、同期を待ってください。ホームが表示されたらリストのリンクをもう一度開いてください。');
+    help.append(question, browserHelp, syncHelp);
+    $('.install').append(help);
     $('footer').textContent = tr('清单和署名由分享者提供，打开教程前请核对域名。纸样与课程内容请向原作者获取。',
       'List and credit supplied by the sender. Check the domain before visiting. Contact the creator for patterns and lessons.',
       'リストと作者名は共有者の入力です。リンク先を確認してください。型紙や教材は作者から入手してください。');
