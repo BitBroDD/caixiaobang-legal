@@ -18,9 +18,24 @@
     英寸:'in', 平方英寸:'in²', 克:'g', 盎司:'oz', 个:ja ? '個' : 'pc', 卷:ja ? '巻' : 'roll'
   };
   const unit = u => (en || ja) && Object.hasOwn(units, u) ? units[u] : u;
+  const squareMeters = {
+    平方米:1, '㎡':1, 'm²':1, m2:1, 平方厘米:1e-4, 'cm²':1e-4, cm2:1e-4,
+    平方英寸:0.00064516, 'in²':0.00064516, in2:0.00064516,
+    平方码:0.83612736, 'yd²':0.83612736, yd2:0.83612736
+  };
+  function validLayout(row) {
+    if (!Object.hasOwn(row, 'd')) return Object.keys(row).length === 5;
+    const d = row.d;
+    if (row.k !== 'f' || !d || Object.keys(row).length !== 6 || Object.keys(d).length !== 4 ||
+        ![d.l,d.w].every(x => Number.isFinite(x) && x >= 0.001 && x <= 1e6) ||
+        typeof d.f !== 'boolean' || !Number.isInteger(d.p) || d.p < 1 || d.p > 999 ||
+        (d.f && d.p !== 1) || !Object.hasOwn(squareMeters, row.u.toLowerCase())) return false;
+    const amount = d.l * d.w * d.p / 10000 / squareMeters[row.u.toLowerCase()];
+    return Math.abs(amount - row.q) <= amount * 1e-12;
+  }
   const validItem = row => row && validText(row.n, 128) && validText(row.u, 32) &&
     typeof row.k === 'string' && Object.hasOwn(groups, row.k) && typeof row.w === 'boolean' &&
-    !(row.k === 't' && row.w) && Number.isFinite(row.q) && row.q >= 1e-9 && row.q <= 1e9;
+    !(row.k === 't' && row.w) && Number.isFinite(row.q) && row.q >= 1e-9 && row.q <= 1e9 && validLayout(row);
 
   function read(hash) {
     if (!/^#v1\.[a-zA-Z0-9_-]{1,2160}$/.test(hash)) return;
@@ -32,9 +47,33 @@
         /[^\x21-\x7e]|%(?![A-Fa-f\d]{2})/.test(data.u) || !Array.isArray(data.i) ||
         data.i.length > 40 || !data.i.every(validItem) || !data.i.some(row => row.k !== 't')) return;
     // Do not forward hidden fields in a modified link to the clipboard or app.
-    if (Object.keys(data).length !== 4 || data.i.some(row => Object.keys(row).length !== 5)) return;
+    if (Object.keys(data).length !== 4) return;
     new URL(data.u);
     return data;
+  }
+
+  let resetLastCopy;
+  function enableCopy(button, field, status, link, copied, guide = '') {
+    button.onclick = async () => {
+      resetLastCopy?.();
+      const reset = () => {
+        field.hidden = true;
+        status.textContent = guide;
+      };
+      resetLastCopy = reset;
+      try {
+        await navigator.clipboard.writeText(link);
+        if (resetLastCopy !== reset) return;
+        status.textContent = copied + guide;
+      } catch {
+        if (resetLastCopy !== reset) return;
+        field.value = link;
+        field.hidden = false;
+        field.focus();
+        field.select();
+        status.textContent = tr('请长按复制完整链接。', 'Select and copy the full link.', '長押ししてリンクをコピーしてください。') + guide;
+      }
+    };
   }
 
   function show(recipe) {
@@ -62,6 +101,10 @@
     $('#course').href = recipe.u;
     $('#course b').textContent = tr('查看原教程 ↗', 'Original tutorial ↗', '元の講座を見る ↗');
     $('#course span').textContent = new URL(recipe.u).hostname;
+    $('#copyCourse').textContent = tr('复制教程链接', 'Copy tutorial link', '講座リンクをコピー');
+    $('#courseFallback').ariaLabel = tr('教程链接', 'Tutorial link', '講座のリンク');
+    enableCopy($('#copyCourse'), $('#courseFallback'), $('#courseStatus'), recipe.u,
+      tr('已复制教程链接', 'Tutorial link copied', '講座リンクをコピーしました'));
     $('#countText').textContent = tr('准备做几件？', 'How many?', '何個作る？');
     $('#less').ariaLabel = tr('减少一件', 'Make one less', '1つ減らす');
     $('#more').ariaLabel = tr('增加一件', 'Make one more', '1つ増やす');
@@ -80,6 +123,16 @@
         box.onchange = progress;
         const name = document.createElement('span');
         name.textContent = item.n;
+        if (item.d) {
+          const {l, w, p, f} = item.d;
+          const layout = document.createElement('small');
+          layout.className = 'layout';
+          layout.textContent = tr('单件排料 ', 'Layout per item ', '1個あたりの配置 ') +
+            number.format(l) + ' × ' + number.format(w) + ' cm' +
+            (p === 1 ? '' : ' × ' + p) +
+            (f ? tr(' · 整幅不可旋转', ' · Full width, no turning', ' · 全幅、回転不可') : '');
+          name.append(layout);
+        }
         if (item.w) {
           const note = document.createElement('small');
           note.textContent = tr('每件需同一批次', 'One batch per piece', '1個ごとに同じロット') +
@@ -96,13 +149,18 @@
     $('#tip').textContent = tr('点按勾选已备物品。修改件数会重置耗材勾选，工具不随件数增加。',
       'Check off what you have. Changing the count resets supplies. Tools are reusable.',
       '用意した物にチェック。個数を変えると材料のチェックが外れます。道具は繰り返し使えます。');
+    if (recipe.i.some(item => item.k === 'f')) {
+      $('#tip').textContent += tr('裁剪前请核对整版尺寸、布纹和余布形状，总面积够也可能放不下。',
+        ' Check the layout, grain and remnant shape before cutting. Area alone cannot guarantee a fit.',
+        '面積が足りても入らないことがあります。裁断前に配置の寸法、布目、はぎれの形を確認してください。');
+    }
     $('.install h2').textContent = tr('拿自己的库存比一比', 'Check your own stock', '手持ちの在庫と照合');
     $('.install p').textContent = tr('匹配材料、补齐缺口，用自己的进价算成本和售价。完成后再扣料，留下作品记录。',
       'See what to buy and price each piece using your costs. Deduct materials when you finish.',
       '不足量を確認し、仕入れ値で原価と販売価格を試算。完成時に在庫を減らして作品を記録できます。');
     $('#open').textContent = tr('用裁小帮打开清单', 'Open in CraftKeep', 'てしごと帖で開く');
     $('#open').href = 'caixiaobang://recipe/' + location.hash;
-    $('#copy').textContent = tr('复制清单链接', 'Copy list link', 'リンクをコピー');
+    $('#copy').textContent = tr('复制清单链接', 'Copy list link', 'リストのリンクをコピー');
     $('#store').textContent = tr('下载裁小帮 ↗', 'Get CraftKeep ↗', 'ダウンロード ↗');
     if (en || ja) $('#store').href = 'https://apps.apple.com/app/id6779973530';
     const guide = tr('导入需要裁小帮 1.5.0 或更高版本。可以先复制链接，更新后在「作品 → 导入教程」粘贴。导入的是单件配方。',
@@ -111,18 +169,8 @@
     const link = location.origin + location.pathname + location.hash;
     $('#fallback').ariaLabel = tr('清单链接', 'List link', 'リストのリンク');
     $('#help').textContent = guide;
-    $('#copy').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(link);
-        $('#help').textContent = tr('已复制。', 'Copied. ', 'コピーしました。') + guide;
-      } catch {
-        const field = $('#fallback');
-        field.value = link;
-        field.hidden = false;
-        field.select();
-        $('#help').textContent = tr('请长按复制完整链接。', 'Select and copy the full link.', '長押ししてリンクをコピーしてください。');
-      }
-    };
+    enableCopy($('#copy'), $('#fallback'), $('#help'), link,
+      tr('已复制清单链接。', 'List link copied. ', 'リストのリンクをコピーしました。'), guide);
     $('footer').textContent = tr('清单和署名由分享者提供，打开教程前请核对域名。纸样与课程内容请向原作者获取。',
       'List and credit supplied by the sender. Check the domain before visiting. Contact the creator for patterns and lessons.',
       'リストと作者名は共有者の入力です。リンク先を確認してください。型紙や教材は作者から入手してください。');

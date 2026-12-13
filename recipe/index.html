@@ -28,7 +28,12 @@
         <div class="byline">
           <h1 id="title"></h1>
           <p id="author"></p>
-          <a id="course" target="_blank" rel="noopener noreferrer external"><b>查看原教程 ↗</b><span></span></a>
+          <div class="course-actions">
+            <a id="course" target="_blank" rel="noopener noreferrer external"><b>查看原教程 ↗</b><span></span></a>
+            <button id="copyCourse">复制教程链接</button>
+          </div>
+          <p id="courseStatus" role="status"></p>
+          <textarea hidden id="courseFallback" readonly aria-label="教程链接"></textarea>
         </div>
         <svg viewBox="0 0 160 152" class="spool" fill="none" aria-hidden="true">
           <path d="M2 124c34 25 29-46 81-11s73 5 67-12c-5-13-25-5-16 10 5 7 10 9 21 11" stroke="#bd4835" stroke-width="2.8" stroke-linecap="round"/>

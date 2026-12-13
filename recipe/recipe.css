@@ -21,7 +21,11 @@ header { padding: 22px 0 17px; border-bottom: 2px dashed var(--seam); font-size:
 h1, h2, p { margin: 0; overflow-wrap: anywhere }
 h1 { font-size: clamp(1.75rem, 6.7vw, 2.3rem); line-height: 1.24; letter-spacing: -.02em }
 #author { margin: 8px 0 14px; color: var(--muted) }
-#course { display: inline-flex; flex-direction: column; text-decoration: none; overflow-wrap: anywhere; font-size: .95rem; min-height: 44px }
+.course-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: start }
+#course { display: inline-flex; flex-direction: column; min-width: 0; text-decoration: none; overflow-wrap: anywhere; font-size: .95rem; min-height: 44px }
+#copyCourse { min-height: 44px; padding: 0 12px; border-radius: 9px; background: #e6f3ee; font-size: .9rem; color: var(--green); font-weight: 600 }
+#courseStatus { font-size: .84rem; color: var(--green) }
+#courseStatus:not(:empty) { margin-top: 6px }
 #course b { text-decoration: underline; text-underline-offset: 3px }
 #course span, #progress, #tip, footer, #help { font-size: .84rem; color: var(--muted) }
 #course span { margin-top: 3px }
@@ -38,7 +42,7 @@ input { appearance: none; margin: 0; flex-shrink: 0; width: 23px; height: 23px; 
 input:checked { background: var(--green); border-color: var(--green) }
 input:checked::after { content: ''; display: block; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: translate(6px, 2px) rotate(45deg) }
 input:checked + span { text-decoration: line-through; color: var(--muted) }
-label small { display: block; color: var(--muted) }
+label small { display: block; color: var(--muted); text-wrap: balance }
 label b { margin-left: auto; max-width: 48%; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; flex-shrink: 0 }
 #tip { padding-top: 14px }
 .install { margin-top: 26px; padding: 21px 20px 16px; border-radius: 12px; color: white; background: var(--green) }
@@ -60,7 +64,7 @@ footer { margin-top: 20px }
   .spool { width: 25% }
 }
 @media print {
-  .install, .counter button { display: none }
+  .install, .counter button, #copyCourse, #courseStatus, #courseFallback { display: none }
   main { width: 100%; margin: 0 }
   label { break-inside: avoid }
 }
