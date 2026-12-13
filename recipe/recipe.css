@@ -53,8 +53,8 @@ label b { margin-left: auto; max-width: 48%; text-align: right; font-variant-num
 #help { margin: 4px 0 0; color: #d0eae0 }
 .install details { margin-top: 12px; border-top: 1px dashed #ffffff52; font-size: .9rem }
 .install summary { cursor: pointer; min-height: 44px; padding: 12px 0 8px; font-weight: 600 }
-.install summary:focus-visible { outline-color: #ffda89 }
-.install details p { margin: 0 0 8px; color: #e0f4ee }
+.install :focus-visible { outline-color: #ffda89 }
+.install details p { margin: 8px 0; color: #e0f4ee }
 textarea { width: 100%; color: var(--ink); margin-top: 8px }
 footer { margin-top: 20px }
 #empty { padding: 3rem 0 }
