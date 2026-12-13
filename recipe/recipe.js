@@ -1,0 +1,142 @@
+'use strict';
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const language = navigator.language.split('-')[0];
+  const en = language === 'en', ja = language === 'ja';
+  const tr = (zh, english, japanese) => en ? english : ja ? japanese : zh;
+  const utf8 = new TextEncoder();
+  const validText = (text, length) => typeof text === 'string' && text.length > 0 &&
+    text === text.trim() && utf8.encode(text).length <= length &&
+    !/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(text);
+  const groups = {
+    f: tr('布料', 'Fabric', '生地'),
+    s: tr('辅料', 'Supplies', '副資材'),
+    t: tr('工具', 'Tools', '道具')
+  };
+  const units = {
+    米:'m', 厘米:'cm', 平方米:'m²', 平方厘米:'cm²', 码:'yd', 平方码:'yd²',
+    英寸:'in', 平方英寸:'in²', 克:'g', 盎司:'oz', 个:ja ? '個' : 'pc', 卷:ja ? '巻' : 'roll'
+  };
+  const unit = u => (en || ja) && Object.hasOwn(units, u) ? units[u] : u;
+  const validItem = row => row && validText(row.n, 128) && validText(row.u, 32) &&
+    typeof row.k === 'string' && Object.hasOwn(groups, row.k) && typeof row.w === 'boolean' &&
+    !(row.k === 't' && row.w) && Number.isFinite(row.q) && row.q >= 1e-9 && row.q <= 1e9;
+
+  function read(hash) {
+    if (!/^#v1\.[a-zA-Z0-9_-]{1,2160}$/.test(hash)) return;
+    const bytes = atob(hash.slice(4).replace(/-/g, '+').replace(/_/g, '/'));
+    const data = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(
+      Uint8Array.from(bytes, ch => ch.charCodeAt(0))));
+    if (!data || !validText(data.t, 160) || !validText(data.a, 96) || !validText(data.u, 512) ||
+        !/^https:\/\/(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}(?:[/?#][^\s\\]*)?$/.test(data.u) ||
+        /[^\x21-\x7e]|%(?![A-Fa-f\d]{2})/.test(data.u) || !Array.isArray(data.i) ||
+        data.i.length > 40 || !data.i.every(validItem) || !data.i.some(row => row.k !== 't')) return;
+    new URL(data.u);
+    return data;
+  }
+
+  function show(recipe) {
+    const checks = [];
+    const list = $('#supply');
+    let count = 1;
+    const number = new Intl.NumberFormat(navigator.language, {maximumSignificantDigits: 15});
+    const progress = () => {
+      const checked = checks.filter(({box}) => box.checked).length;
+      $('#progress').textContent = tr('已备齐 ', 'Ready ', '準備済み ') + checked + ' / ' + checks.length;
+    };
+    const resize = change => {
+      count = Math.min(99, Math.max(1, count + change));
+      $('#less').disabled = count === 1;
+      $('#more').disabled = count === 99;
+      $('#count').textContent = count;
+      for (const {box, item, amount} of checks) {
+        if (item.k !== 't' && change) box.checked = false;
+        amount.textContent = number.format(item.q * (item.k === 't' ? 1 : count)) + ' ' + unit(item.u);
+      }
+      progress();
+    };
+    $('#title').textContent = recipe.t;
+    $('#author').textContent = tr('教程作者 · ', 'By ', '作者 · ') + recipe.a;
+    $('#course').href = recipe.u;
+    $('#course b').textContent = tr('查看原教程 ↗', 'Original tutorial ↗', '元の講座を見る ↗');
+    $('#course span').textContent = new URL(recipe.u).hostname;
+    $('#countText').textContent = tr('准备做几件？', 'How many?', '何個作る？');
+    $('#less').ariaLabel = tr('减少一件', 'Make one less', '1つ減らす');
+    $('#more').ariaLabel = tr('增加一件', 'Make one more', '1つ増やす');
+    $('#less').onclick = () => resize(-1);
+    $('#more').onclick = () => resize(1);
+    for (const [kind, title] of Object.entries(groups)) {
+      const items = recipe.i.filter(x => x.k === kind);
+      if (!items.length) continue;
+      const heading = document.createElement('h2');
+      heading.textContent = title;
+      list.append(heading);
+      for (const item of items) {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.onchange = progress;
+        const name = document.createElement('span');
+        name.textContent = item.n;
+        if (item.w) {
+          const note = document.createElement('small');
+          note.textContent = tr('每件需同一批次', 'One batch per piece', '1個ごとに同じロット') +
+            ' · ' + number.format(item.q) + ' ' + unit(item.u);
+          name.append(note);
+        }
+        const amount = document.createElement('b');
+        label.append(box, name, amount);
+        list.append(label);
+        checks.push({box, item, amount});
+      }
+    }
+    resize(0);
+    $('#tip').textContent = tr('点按勾选已备物品。修改件数会重置耗材勾选，工具不随件数增加。',
+      'Check off what you have. Changing the count resets supplies. Tools are reusable.',
+      '用意した物にチェック。個数を変えると材料のチェックが外れます。道具は繰り返し使えます。');
+    $('.install h2').textContent = tr('拿自己的库存比一比', 'Check your own stock', '手持ちの在庫と照合');
+    $('.install p').textContent = tr('匹配材料、补齐缺口，用自己的进价算成本和售价。完成后再扣料，留下作品记录。',
+      'See what to buy and price each piece using your costs. Deduct materials when you finish.',
+      '不足量を確認し、仕入れ値で原価と販売価格を試算。完成時に在庫を減らして作品を記録できます。');
+    $('#open').textContent = tr('用裁小帮打开清单', 'Open in CraftKeep', 'てしごと帖で開く');
+    $('#open').href = 'caixiaobang://recipe/' + location.hash;
+    $('#copy').textContent = tr('复制清单链接', 'Copy list link', 'リンクをコピー');
+    $('#store').textContent = tr('下载裁小帮 ↗', 'Get CraftKeep ↗', 'ダウンロード ↗');
+    if (en || ja) $('#store').href = 'https://apps.apple.com/app/id6779973530';
+    const guide = tr('安装或更新后可回到这里打开，也可在「作品 → 导入教程」粘贴链接。导入的是单件配方。',
+      'After installation, return here or paste the link in Works → Import tutorial. Imports one piece.',
+      'インストール後にここに戻るか、「作品 → 講座を読み込む」でリンクを貼り付けてください。1個分のレシピを読み込みます。');
+    $('#help').textContent = guide;
+    $('#copy').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(location.href);
+        $('#help').textContent = tr('已复制。', 'Copied. ', 'コピーしました。') + guide;
+      } catch {
+        const field = $('#fallback');
+        field.value = location.href;
+        field.hidden = false;
+        field.select();
+        $('#help').textContent = tr('请长按复制完整链接。', 'Select and copy the full link.', '長押ししてリンクをコピーしてください。');
+      }
+    };
+    $('footer').textContent = tr('清单和署名由分享者提供，打开教程前请核对域名。纸样与课程内容请向原作者获取。',
+      'List and credit supplied by the sender. Check the domain before visiting. Contact the creator for patterns and lessons.',
+      'リストと作者名は共有者の入力です。リンク先を確認してください。型紙や教材は作者から入手してください。');
+    $('#empty').hidden = true;
+    $('article').hidden = false;
+  }
+
+  document.documentElement.lang = tr('zh-Hans', 'en', 'ja');
+  $('.brand b').textContent = tr('裁小帮', 'CraftKeep', 'てしごと帖');
+  $('#label').textContent = tr('教程材料清单', 'Tutorial supplies', '講座の材料リスト');
+  document.title = $('#label').textContent + ' · ' + $('.brand b').textContent;
+  $('#empty h1').textContent = tr('请扫描完整的教程码', 'Scan the full code', '講座のコードを読み取ってください');
+  $('#empty p').textContent = tr('链接中没有可用的清单。请重新扫码，或请作者发送完整链接。',
+    'This list is missing or invalid. Ask the creator for the full link.',
+    'リストが無効です。もう一度読み取るか、作者にリンクを確認してください。');
+  window.addEventListener('hashchange', () => location.reload());
+  try {
+    const recipe = read(location.hash);
+    if (recipe) show(recipe);
+  } catch { /* Malformed links leave only the recovery message visible. */ }
+})();

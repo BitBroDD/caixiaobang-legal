@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>教程材料清单 · 裁小帮</title>
+  <link rel="stylesheet" href="./recipe.css">
+  <script src="./recipe.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#14564e"/><g stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"><circle cx="11" cy="13" r="3.6"/><circle cx="11" cy="25" r="3.6"/><path d="m14 15 15 11M14 23l15-11"/></g><circle cx="19" cy="19" r="1.6" fill="#ffcb62"/></svg>
+        <b>裁小帮</b>
+      </div>
+      <span id="label">教程材料清单</span>
+    </header>
+    <div id="empty">
+      <h1>请扫描完整的教程码</h1>
+      <p>链接中没有可用的清单。请重新扫码，或请作者发送完整链接。</p>
+    </div>
+    <article hidden>
+      <div class="intro">
+        <div class="byline">
+          <h1 id="title"></h1>
+          <p id="author"></p>
+          <a id="course" target="_blank" rel="noopener noreferrer external"><b>查看原教程 ↗</b><span></span></a>
+        </div>
+        <svg viewBox="0 0 160 152" class="spool" fill="none" aria-hidden="true">
+          <path d="M2 124c34 25 29-46 81-11s73 5 67-12c-5-13-25-5-16 10 5 7 10 9 21 11" stroke="#bd4835" stroke-width="2.8" stroke-linecap="round"/>
+          <g transform="rotate(19 90 72)" stroke="#173c36" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M56 31h64v84H56z" fill="#ffd37f"/>
+            <rect x="40" y="104" width="94" height="14" rx="7" fill="#ecaa58"/>
+            <ellipse cx="87" cy="108" rx="47" ry="12" fill="#ffda89"/>
+            <path d="M48 40Q88 59 126 40v57c-1 15-76 16-78 0z" fill="#fb765f"/>
+            <path d="M49 50q35 15 76-4M48 59q39 16 78-5M48 69q39 15 78-6M48 79q39 11 78-7M48 87q44 11 78-5M48 94q44 13 78-2" stroke="#bd4835" stroke-width="2"/>
+            <path d="M64 54q-17 49 0 50M77 54q-18 46-8 51" stroke="#ffb193" stroke-width="2"/>
+            <path d="M40 26h94v10c0 17-94 17-94 0z" fill="#edaf62"/>
+            <ellipse cx="87" cy="26" rx="47" ry="13" fill="#ffe3a0"/>
+            <ellipse cx="87" cy="26" rx="12" ry="4" fill="#173c36"/>
+          </g>
+          <path d="m17 79 30-55q6-9 8-8t-3 11z" stroke="#173c36" stroke-width="2.2" fill="#fff"/>
+          <path d="M49 23Q8 7 24 44" stroke="#bd4835" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="control">
+        <div><strong id="countText">准备做几件？</strong><div id="progress" aria-live="polite"></div></div>
+        <div class="counter">
+          <button id="less" aria-label="减少一件">−</button><output id="count">1</output><button id="more" aria-label="增加一件">+</button>
+        </div>
+      </div>
+      <div id="supply"></div>
+      <p id="tip"></p>
+      <section class="install">
+        <h2>拿自己的库存比一比</h2>
+        <p>匹配材料、补齐缺口，用自己的进价算成本和售价。完成后再扣料，留下作品记录。</p>
+        <a id="open">用裁小帮打开清单</a>
+        <div class="links"><button id="copy">复制清单链接</button><a id="store" href="https://apps.apple.com/cn/app/id6779973530">下载裁小帮 ↗</a></div>
+        <p id="help" role="status"></p>
+        <textarea hidden id="fallback" readonly aria-label="清单链接"></textarea>
+      </section>
+      <footer>清单和署名由分享者提供，打开教程前请核对域名。纸样与课程内容请向原作者获取。</footer>
+    </article>
+    <noscript>请启用 JavaScript 后重新打开完整链接。</noscript>
+  </main>
+</body>
+</html>

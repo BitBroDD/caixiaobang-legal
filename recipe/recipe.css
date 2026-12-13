@@ -1,0 +1,66 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #173c36; --green: #14564e; --muted: #506a64; --seam: #c6d8d1;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', sans-serif;
+  color: var(--ink); background: #edf5ef;
+}
+body { margin: 0 }
+[hidden] { display: none !important }
+a { color: var(--green); text-underline-offset: 4px }
+button, textarea { font: inherit; color: inherit }
+button { padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation }
+:focus-visible { outline: 3px solid #b5472c; outline-offset: 3px }
+main { width: min(100%, 640px); margin: 2rem auto; padding: 0 clamp(20px, 5vw, 42px) 32px; background: #fff; border-radius: 18px }
+header, .brand, .intro, .control, .counter, .links, label { display: flex; align-items: center }
+header, .control, .links { justify-content: space-between; gap: 10px }
+header { padding: 22px 0 17px; border-bottom: 2px dashed var(--seam); font-size: .9rem; color: var(--muted) }
+.brand { gap: 9px; font-size: 1.14rem; color: var(--green) }
+.brand svg { width: 32px }
+.intro { justify-content: space-between; padding: 28px 0; gap: 6px }
+.intro div, .control div, label span { min-width: 0 }
+h1, h2, p { margin: 0; overflow-wrap: anywhere }
+h1 { font-size: clamp(1.75rem, 6.7vw, 2.3rem); line-height: 1.24; letter-spacing: -.02em }
+#author { margin: 8px 0 14px; color: var(--muted) }
+#course { display: inline-flex; flex-direction: column; text-decoration: none; overflow-wrap: anywhere; font-size: .95rem; min-height: 44px }
+#course b { text-decoration: underline; text-underline-offset: 3px }
+#course span, #progress, #tip, footer, #help { font-size: .84rem; color: var(--muted) }
+#course span { margin-top: 3px }
+.spool { flex: none; width: 32%; max-width: 155px }
+.control { padding: 14px 14px 14px 18px; background: #e6f3ee; border-radius: 12px }
+.counter { background: white; border-radius: 9px; flex-shrink: 0 }
+.counter button { height: 44px; width: 44px; font-size: 1.35rem }
+.counter button:disabled { opacity: .34; cursor: default }
+output { min-width: 2rem; text-align: center; font-weight: 650 }
+h2 { font-size: 1.14rem; line-height: 1.35 }
+#supply h2 { margin-top: 26px; padding-bottom: 9px; border-bottom: 2px solid var(--ink) }
+label { gap: 12px; cursor: pointer; min-height: 57px; padding: 10px 0; border-bottom: 1px dashed var(--seam); overflow-wrap: anywhere }
+input { appearance: none; margin: 0; flex-shrink: 0; width: 23px; height: 23px; border: 1.5px solid #75968c; border-radius: 5px; cursor: pointer }
+input:checked { background: var(--green); border-color: var(--green) }
+input:checked::after { content: ''; display: block; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: translate(6px, 2px) rotate(45deg) }
+input:checked + span { text-decoration: line-through; color: var(--muted) }
+label small { display: block; color: var(--muted) }
+label b { margin-left: auto; max-width: 48%; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; flex-shrink: 0 }
+#tip { padding-top: 14px }
+.install { margin-top: 26px; padding: 21px 20px 16px; border-radius: 12px; color: white; background: var(--green) }
+.install p { font-size: .92rem; margin: 8px 0 14px; color: #e0f4ee }
+#open { display: block; text-align: center; background: #ffda89; color: #173c36; font-weight: 650; padding: 12px 8px; border-radius: 9px; text-decoration: none }
+.links { flex-wrap: wrap; margin-top: 5px }
+.links button, .links a { font-size: .92rem; color: white; padding: 11px 0; text-decoration: underline; text-underline-offset: 4px }
+#help { margin: 4px 0 0; color: #d0eae0 }
+textarea { width: 100%; color: var(--ink); margin-top: 8px }
+footer { margin-top: 20px }
+#empty { padding: 3rem 0 }
+#empty p { margin-top: 14px }
+@media (max-width: 640px) {
+  main { margin: 0; border-radius: 0; min-height: 100svh; padding-bottom: calc(32px + env(safe-area-inset-bottom)) }
+  header { padding-top: 16px }
+}
+@media (max-width: 345px) {
+  .control { flex-wrap: wrap }
+  .spool { width: 25% }
+}
+@media print {
+  .install, .counter button { display: none }
+  main { width: 100%; margin: 0 }
+  label { break-inside: avoid }
+}
